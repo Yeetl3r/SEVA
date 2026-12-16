@@ -5,7 +5,7 @@
 
 ## Problem and contribution
 
-A RAG system that retrieves from a writable corpus can be poisoned: an attacker injects several passages written from one template so that the retriever returns them for a target query (the PoisonedRAG pattern). Existing defences need an LLM at inference time, multiply latency, or require cryptographic pre-registration of the corpus.
+A RAG system that retrieves from a writable corpus is vulnerable to embedding-manifold corpus poisoning (Manifold-Aligned Poisoning / MAP, exemplified by the templated multi-passage PoisonedRAG attack family): an adversary injects passages aligned around a target query's embedding neighborhood so cosine retrieval ranks them into top-K context without modifying model weights. Existing defences need an LLM at inference time, multiply latency, or require cryptographic pre-registration of the corpus.
 
 SEVA is a local detector with no LLM call and no external API. It uses one geometric signal, `cluster_coh`: for each document, the mean pairwise cosine similarity of its `K=5` nearest neighbours in the corpus embedding space. Passages injected for one target form a tight, mutually similar cluster, so their `cluster_coh` sits far above that of clean text. A document is flagged when `cluster_coh > tau`, with `tau` set non-oracle (no labelled poison, no knowledge of contamination density) from a 0.69% false-positive target. A query is flagged when at least 2 of its retrieved documents are flagged.
 

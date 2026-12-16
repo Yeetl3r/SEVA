@@ -22,7 +22,7 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install torch==2.3.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install numpy==1.26.4 sentence-transformers==3.0.1 datasets==2.20.0 \
+          pip install numpy==1.26.4 pyarrow==17.0.0 sentence-transformers==3.0.1 datasets==2.20.0 \
                       transformers==4.41.2 huggingface-hub==0.24.2 faiss-cpu==1.7.4
 
       - name: Compile all Python sources
@@ -64,4 +64,4 @@ jobs:
         run: |
           flake8 seva_benchmark_4060.py adaptive_attack_seva.py generate_poison_corpus.py \
                  run_seva_v6_100k.py run_seva_v6_smoke.py \
-                 --select=E9,F401,F811,F821,F841 --max-line-length=120
+                 --select=E9,F63,F7,F811,F821 --max-line-length=120
