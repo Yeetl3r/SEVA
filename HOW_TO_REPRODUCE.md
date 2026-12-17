@@ -72,9 +72,13 @@ the 95% Wilson upper bound to **0.0154%** (`result_hienc_ci.json`).
 
 ```bash
 cd reproduction
-python scale_xrun.py            # emits result_scale10k.json, result_scale100k.json
-python scale1m_xrun.py          # 1M point (see §5)
+python scale_xrun.py --N 10000      # emits result_scale10k.json
+python scale_xrun.py --N 100000     # emits result_scale100k.json
+python scale1m_xrun.py              # 1M point (see §5)
 ```
+
+(Corpus and cache directories default to `<repo-root>/a1_corpus*` and `<repo-root>/seva_cache*`,
+and can be overridden via the `SEVA_DATA_DIR` environment variable or `--out` / `--cache`.)
 
 Grand-mean held-out Doc-FPR converges toward 0.69% as the clean calibration corpus grows:
 **0.765% (10k) → 0.674% (100k) → 0.701% (1M)** — deviation 0.075% → 0.016% → 0.011%.
@@ -125,7 +129,7 @@ python hardgate_xrun.py --label M4        # Apple M4 (MPS)
 Detection is identical across CUDA and Apple-Silicon backends; the two independently
 re-embedded external machines agree on the coherence gap to **< 5×10⁻⁷** (several cells
 bit-identical). Committed: `result_4060.json`, `result_M4.json`. See
-`reproduction/PROMPT_4060.md` / `PROMPT_M4.md` for the exact per-machine procedure and
+`reproduction/OPERATOR_GUIDE.md` for the per-machine procedure and
 `reproduction/PREREGISTRATION.md` for the registered PASS criteria.
 
 ---
@@ -144,7 +148,7 @@ These use the broader experiment scripts at the repository root (results in
 | Diversity-injection adaptive attack, SEVA holds 0% | `adaptive_attack_seva.py` | `adaptive_attack_results/summary.md` |
 
 RAGDefender is reproduced in a **separate** conda environment (it is LLM-free but lives outside
-this repo's frozen detector); see `RAGDEFENDER_STANDUP.md`.
+this repo's frozen detector; see `e4hh_fair.py` and `e4hh_ragdefender.py`).
 
 ---
 

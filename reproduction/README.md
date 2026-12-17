@@ -34,7 +34,6 @@ calibration.
 | `corpus_fingerprint.txt` | 6.6 MB; ordered per-doc SHA-256 of the canonical clean corpus — the doc-by-doc gate the runner verifies the rebuild against (and localizes any divergence) |
 | `MANIFEST.json` | the pins + the **pre-pinned** canonical corpus hash/reference + the pre-registered PASS checks |
 | `requirements_install.md` | reuse-or-install the Python env, per platform |
-| `PROMPT_4060.md` / `PROMPT_M4.md` | the exact paste for each machine's Claude Code (M4 is fully self-contained) |
 | `OPERATOR_GUIDE.md` | **YOUR runbook** (5080): build bundle+reference, send files, collect JSON, **validity gate**, diverge-vs-confirm |
 | `PREREGISTRATION.md` | registered verdicts + the private-negative rule |
 

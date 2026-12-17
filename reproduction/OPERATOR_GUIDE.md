@@ -34,12 +34,12 @@ Bundle contents (verify all present in `xplat_handoff/`):
 - `seva_xplat_common.py` · `build_corpus_xplat.py` · `hardgate_xrun.py` · `xplat_poison_gen.py` (code)
 - `corpus_fingerprint.txt` (6.6 MB; ordered per-doc fingerprint of the canonical clean corpus — the doc-by-doc gate)
 - `MANIFEST.json` (source/encoder revisions + the canonical corpus hash are **pre-pinned**; you fill only the numeric `reference` fields in A4) · `PREREGISTRATION.md`
-- `PROMPT_4060.md` · `PROMPT_M4.md` · `requirements_install.md` · `README.md`
+- `requirements_install.md` · `README.md`
 
-**A2. Run the reference on the 5080** (in the `seva` conda env, from inside `xplat_handoff/`):
+**A2. Run the reference on the 5080** (in the `seva` conda env, from inside `reproduction/`):
 
-```
-& "C:\Users\varad\miniconda3\Scripts\conda.exe" run --no-capture-output -n seva ^
+```bash
+conda run --no-capture-output -n seva \
   python hardgate_xrun.py --label 5080 --out ./a1_corpus_xplat --cache ./seva_cache_secxplat
 ```
 
@@ -81,10 +81,10 @@ the 100k corpus is NOT in it; it's rebuilt locally). Tell each person only:
 > next, press Enter, and let it run (could be an hour or two). When it finishes it prints a file
 > name — send me that file."
 
-- To the **4060** person: also send the contents of **`PROMPT_4060.md`** as the paste.
-- To the **M4** person: also send the contents of **`PROMPT_M4.md`** as the paste.
+- On the **4060** machine: run `python hardgate_xrun.py --label 4060`.
+- On the **M4** machine: run `python hardgate_xrun.py --label M4`.
 
-(That's the only difference between them: which prompt text you paste-send.)
+(That's the only difference between them: the `--label` flag.)
 
 ---
 

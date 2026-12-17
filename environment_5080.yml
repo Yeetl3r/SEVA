@@ -43,5 +43,6 @@ dependencies:
     - tokenizers==0.19.1
     - datasets==2.20.0
     - fsspec==2024.5.0
+    - pyarrow==17.0.0  # <20 required for numpy 1.26 ABI compatibility (matches CI)
     - scipy==1.13.1
     - tqdm==4.66.4

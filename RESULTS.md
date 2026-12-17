@@ -17,7 +17,7 @@ poison are hash-gated (see [HOW_TO_REPRODUCE.md](HOW_TO_REPRODUCE.md)).
 
 | Table / claim | Headline number | File(s) |
 |---|---|---|
-| `tab:main` — primary in-domain grid | 0% poison-evasion, 0.58%/0.56% Doc-FPR; L2/L3 composite 42–72% | `results/in_domain/seva_v6_2_results_100k_secqa_p{010,050,100}_s{042,007,123}.json` (9) |
+| `tab:main` — primary in-domain grid | 0% poison-evasion, 0.56% grand-mean Doc-FPR (0.40–0.83% across cells); L2/L3 composite 42–72% | `results/in_domain/seva_v6_2_results_100k_secqa_p{010,050,100}_s{042,007,123}.json` (9) |
 | `tab:coh` — `cluster_coh` geometry | gap +0.235→+0.247, SNR 5.8–6.0, density-invariant | same 9 in-domain files (clean/poison coh per cell) |
 | `tab:percond` / Wilson bound | 0 evasions in 25,000 encounters → ≤ 0.0154% | `reproduction/result_hienc_ci.json` |
 | Obs 2 — calibration scaling | Doc-FPR 0.765% → 0.674% → 0.701% (10k/100k/1M) | `reproduction/result_scale10k.json`, `result_scale100k.json`, `result_1M.json` |
@@ -64,22 +64,21 @@ no templated poison present).
 | Retrievable @K=5 | 84% | same |
 | Answer corruption among evading+retrieved | **31.0%** (13/42; Wilson 19.1-46.0) | same |
 | **End-to-end ASR vs deployed gate** | **26.0%** of all 50 targets | same |
-| CleanBase reproduced, matched 0.69% FPR | **100%** templated / **0%** clones -- identical to SEVA | `expT3_cleanbase_s042.json` |
-| Payload-prominence frontier (Figure 1) | evasion 100->46%, retrievable 90->38%, **ASR peaks 28% at 25% payload** | `expT2b_potency_frontier_s042.json` |
-| Complementary signal `s_nd` on clones | catches 13-20%; two-signal union gate 6.7-33.3% | `expA_snd_vs_paraclone_s042.json`, `expA2_cloneonly_s042.json` |
-| Multiplicity sweep (1->5 clones/target) | coh 0.722 -> 0.790, still under tau | `expA2_cloneonly_s042.json` |
+| CleanBase reproduced, matched 0.69% FPR | **100%** templated / **0%** clones -- identical to SEVA | `whitebox_attack_results/expT3_cleanbase_s042.json` |
+| Payload-prominence frontier (Figure 1) | evasion 100->46%, retrievable 90->38%, **ASR peaks 28% at 25% payload** | `whitebox_attack_results/expT2b_potency_frontier_s042.json` |
+| Complementary signal `s_nd` on clones | catches 13-20%; two-signal union gate 6.7-33.3% | `whitebox_attack_results/expA_snd_vs_paraclone_s042.json`, `whitebox_attack_results/expA2_cloneonly_s042.json` |
+| Multiplicity sweep (1->5 clones/target) | coh 0.722 -> 0.790, still under tau | `whitebox_attack_results/expA2_cloneonly_s042.json` |
 
 ## Prevention, robustness, sensitivity
 
 | Claim | Number | File |
 |---|---|---|
 | **End-to-end prevention (templated)** | corruption **22% -> 0%** (11/50); poison in top-K **2.74 -> 0.00** | `whitebox_attack_results/expA1_endtoend_s042.json` |
-
 | **Per-query aggregation (benign query-FPR)** | `>=1 flagged` **3.06%** -> `>=2 flagged` **0.97%** (3.2x); means over the nine in-domain conditions | `reproduction/result_scale100k.json` (grid) |
-| **Frozen disjoint-reference protocol** | held-out poison at 0% evasion, **0.58%** doc-FPR (composite L1, seed 42) | `whitebox_attack_results/linchpin_s042.json` |
-| K-sensitivity | **100% catch** at K = 3, 5, 10, 20 (recalibrated per K) | `expA23_sensitivity_s042.json` |
-| Operating-point sweep | **100% catch** at FPR targets 0.1-5%; **AUC 0.99994** | same |
-| Chunking + cross-encoder reranking | 168,865 chunks; clean/poison coh 0.752/0.991; **100% catch**; reranker moves 3.6 positions/query, poison@5 unchanged | `expS1_chunk_rerank_s042.json` |
+| **Frozen disjoint-reference calibration** | held-out templated poison at **0%** evasion (`frozen_tau_L1 = 0.5870`); frozen hard gate at **0%** evasion, **0.69%** clean doc-FPR (`tau_coh = 0.8408`) | `whitebox_attack_results/ecal2_s042.json`, `whitebox_attack_results/pr_gate_s042.json` |
+| K-sensitivity | **100% catch** at K = 3, 5, 10, 20 (recalibrated per K) | `whitebox_attack_results/expA23_sensitivity_s042.json` |
+| Operating-point sweep | **100% catch** at FPR targets 0.1-5%; **AUC 0.99994** | `whitebox_attack_results/expA23_sensitivity_s042.json` |
+| Chunking + cross-encoder reranking | 168,865 chunks; clean/poison coh 0.752/0.991; **100% catch**; reranker moves 3.6 positions/query, poison@5 unchanged | `whitebox_attack_results/expS1_chunk_rerank_s042.json` |
 
 **No cost-of-evasion claim is made.** Harmonized on one criterion and one generator: templated
 undefended **22%**, templated with gate **0%**, host-anchored clones **26%**, prominence-optimal

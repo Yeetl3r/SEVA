@@ -16,7 +16,7 @@ of the DETECTOR (doc_coh_full, retrieve_topk, non-oracle tau, the 60/40 split, t
 grid math) is the SAME frozen seva_xplat_common code scale_xrun used -- nothing here
 touches it.
 
-Run order (see PROMPT_ENCODER.md / PREREG_ENCODER.md):
+Run order (see PREREG_ENCODER.md):
   1) python encoder_xrun.py --encoder bge   # harness gate: MUST reproduce result_scale100k.json
   2) python encoder_xrun.py --encoder e5    # the test; read result straight vs PREREG bands
   3) python encoder_xrun.py --encoder gte   # ONLY if e5 PASSES
@@ -29,12 +29,14 @@ import sys
 import json
 import time
 import argparse
+from pathlib import Path
 import numpy as np
 import seva_xplat_common as C
 import xplat_poison_gen as PG
 import encoder_config as EC
 from hardgate_xrun import TQ          # frozen 52 targeted queries (first C.TARGETED_Q used)
 
+DEFAULT_DATA_DIR = Path(os.environ.get("SEVA_DATA_DIR") or Path(__file__).resolve().parent.parent)
 CANON = "28ec38114ee64e6010ec489d01e6d3ee13d9b3758fd30a169c99ed078732f8a9"
 POISON_CANON = "4f7ee3f368cc6aae82180df261f4ee60bbd1f02b0834a4c4be72615ba68a733c"
 CAL_FRAC = 0.60
@@ -81,12 +83,12 @@ def self_verdict(grid):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--encoder", required=True, choices=list(EC.ENCODERS.keys()))
-    ap.add_argument("--out", default=r"D:\SEVA-RAG\a1_corpus")
+    ap.add_argument("--out", default=str(DEFAULT_DATA_DIR / "a1_corpus"))
     ap.add_argument("--cache", default=None)
     ap.add_argument("--fingerprint", default="corpus_fingerprint.txt")
     a = ap.parse_args()
     key = a.encoder
-    cache_root = a.cache or rf"D:\SEVA-RAG\seva_cache_enc_{key}"
+    cache_root = a.cache or str(DEFAULT_DATA_DIR / f"seva_cache_enc_{key}")
     os.makedirs(cache_root, exist_ok=True)
     dev, dev_name, backend = C.pick_device("auto")
     corpus_path = os.path.join(a.out, "clean_corpus_security.json")

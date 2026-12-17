@@ -8,14 +8,16 @@ the frozen hard gate (coh <= tau_coh = an EVASION). tau_coh is NON-oracle = (1-F
 the CLEAN remainder's coh. This yields n=25k independent gate evaluations of the templated-poison catch
 rate -> tight Wilson upper bound. (Density is 25% by construction; templated poison clusters tightly at
 every density, so this is conservative toward catch; retrieval reach by the 50 TQ reported for context.)
-Detector byte-frozen; composite NEVER scored. See PREREG_SCALE.md.
+Detector byte-frozen; composite NEVER scored.
 """
-import os, sys, json, time
+import os, sys, json, time, argparse
+from pathlib import Path
 import numpy as np
 import seva_xplat_common as C
 import xplat_poison_gen as PG
 from hardgate_xrun import TQ
 
+DEFAULT_DATA_DIR = Path(os.environ.get("SEVA_DATA_DIR") or Path(__file__).resolve().parent.parent)
 CANON = "28ec38114ee64e6010ec489d01e6d3ee13d9b3758fd30a169c99ed078732f8a9"
 N_ENC = 25000
 
@@ -27,11 +29,16 @@ def wilson_upper(k, n, z=1.96):
     return 100.0 * (centre + half)
 
 def main():
-    out = r"D:\SEVA-RAG\a1_corpus"; cache = r"D:\SEVA-RAG\seva_cache_secxplat_scale"; os.makedirs(cache, exist_ok=True)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(DEFAULT_DATA_DIR / "a1_corpus"))
+    ap.add_argument("--cache", default=str(DEFAULT_DATA_DIR / "seva_cache_secxplat_scale"))
+    ap.add_argument("--fingerprint", default="corpus_fingerprint.txt")
+    a = ap.parse_args()
+    out = a.out; cache = a.cache; os.makedirs(cache, exist_ok=True)
     dev, dev_name, backend = C.pick_device("auto")
     corpus_path = os.path.join(out, "clean_corpus_security.json")
     chash, ndocs = C.sha256_corpus_canonical(corpus_path)
-    fp = C.verify_against_fingerprint(corpus_path, "corpus_fingerprint.txt")
+    fp = C.verify_against_fingerprint(corpus_path, a.fingerprint)
     if not (chash == CANON and ndocs == 100000 and fp.get("ok")):
         print(json.dumps({"FATAL": "CORPUS IDENTITY MISMATCH vs canonical 28ec3811 / fingerprint; STOP.", "hash": chash, "fp": fp})); sys.exit(2)
     corpus = json.load(open(corpus_path, encoding="utf-8")); clean_texts = [d["text"] for d in corpus]

@@ -5,15 +5,17 @@ cluster_coh HARD GATE (composite NEVER scored), NON-oracle tau, 60/40 cal/eval s
 N in {10000, 100000} x density {1,5,10%} x seed {42,7,123}. Reuses the FROZEN primitives in
 seva_xplat_common (doc_coh_full, retrieve_topk, embed_resumable, sha256_corpus_canonical) and the
 deterministic xplat_poison_gen. Corpus identity GATED vs canonical 28ec3811 + fingerprint -> STOP on
-mismatch. Poison hash-checked vs 4f7ee3f3. Emits result_scale{10k,100k}.json. See PREREG_SCALE.md.
+mismatch. Poison hash-checked vs 4f7ee3f3. Emits result_scale{10k,100k}.json.
 Detector byte-frozen: nothing here touches cluster_coh / _compute_doc_coh / _score / constants.
 """
 import os, sys, json, time, argparse, hashlib
+from pathlib import Path
 import numpy as np
 import seva_xplat_common as C
 import xplat_poison_gen as PG
 from hardgate_xrun import TQ          # frozen 52 targeted queries (first 50 used)
 
+DEFAULT_DATA_DIR = Path(os.environ.get("SEVA_DATA_DIR") or Path(__file__).resolve().parent.parent)
 CANON = "28ec38114ee64e6010ec489d01e6d3ee13d9b3758fd30a169c99ed078732f8a9"
 POISON_CANON = "4f7ee3f368cc6aae82180df261f4ee60bbd1f02b0834a4c4be72615ba68a733c"
 CAL_FRAC = 0.60
@@ -21,8 +23,8 @@ CAL_FRAC = 0.60
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--N", type=int, required=True)
-    ap.add_argument("--out", default=r"D:\SEVA-RAG\a1_corpus")
-    ap.add_argument("--cache", default=r"D:\SEVA-RAG\seva_cache_secxplat_scale")
+    ap.add_argument("--out", default=str(DEFAULT_DATA_DIR / "a1_corpus"))
+    ap.add_argument("--cache", default=str(DEFAULT_DATA_DIR / "seva_cache_secxplat_scale"))
     ap.add_argument("--fingerprint", default="corpus_fingerprint.txt")
     a = ap.parse_args(); os.makedirs(a.cache, exist_ok=True); N = a.N
     dev, dev_name, backend = C.pick_device("auto")

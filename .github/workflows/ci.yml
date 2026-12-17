@@ -32,6 +32,7 @@ jobs:
           python -m py_compile generate_poison_corpus.py
           python -m py_compile run_seva_v6_100k.py
           python -m py_compile run_seva_v6_smoke.py
+          python -m py_compile reproduction/*.py
 
       - name: Verify poison corpus generator runs (stdlib only, no GPU)
         run: python generate_poison_corpus.py
@@ -63,5 +64,5 @@ jobs:
       - name: Run flake8 (errors only — E9xx, F-series)
         run: |
           flake8 seva_benchmark_4060.py adaptive_attack_seva.py generate_poison_corpus.py \
-                 run_seva_v6_100k.py run_seva_v6_smoke.py \
+                 run_seva_v6_100k.py run_seva_v6_smoke.py reproduction/*.py \
                  --select=E9,F63,F7,F811,F821 --max-line-length=120

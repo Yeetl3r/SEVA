@@ -38,8 +38,8 @@ All numbers use frozen, non-oracle calibration. The primary corpus is 100,000 de
 | Measurement | Result | Source |
 |---|---|---|
 | Templated poison-evasion, in-domain, 3 seeds, 1 to 10% density | 0% (95% Wilson upper bound 0.0154% over 25,000 encounters) | `reproduction/result_hienc_ci.json` |
-| Document false-positive rate, in-domain | 0.56% grand mean (0.58% frozen, seed 42) | `results/in_domain/` |
-| Cross-domain catch on released PoisonedRAG poison | 82% (NQ), 97% (HotpotQA), 98% (Security, black-box build) | `whitebox_attack_results/pr_xgate_*.json` |
+| Document false-positive rate, in-domain | 0.56% grand mean (9-cell grid, range 0.40–0.83%); 0.67% held-out hard gate (target 0.69%) | `results/in_domain/`, `reproduction/result_scale100k.json` |
+| Cross-domain catch on released PoisonedRAG poison | 82% (NQ), 97% (HotpotQA), 98% (Security, black-box build) | `whitebox_attack_results/pr_xgate_*.json`, `whitebox_attack_results/cheap_must1_s042.json` |
 | Encoder invariance (bge, e5, gte) | 0% evasion on all three | `reproduction/result_encoder_*.json` |
 | Scale to 1,000,000 documents | 0% evasion, 0.70% FPR, 15.0 ms per query | `reproduction/result_1M.json` |
 | End-to-end corruption of targets, templated attack | 22% undefended, 0% with the gate | `whitebox_attack_results/expA1_endtoend_s042.json` |
@@ -49,7 +49,7 @@ Per-query latency (200 queries, density 0.1; encode on the listed backend, FAISS
 
 | Platform | Backend | Mean | p95 | Source |
 |---|---|---|---|---|
-| RTX 5080 (desktop) | CUDA | 13.4 to 15.7 ms | at most 18.8 ms | `SEVA_tdsc.tex` Table `tab:xplat` |
+| RTX 5080 (desktop) | CUDA | 13.4 to 15.7 ms | at most 18.8 ms | `results/in_domain/` (`SEVA_tdsc.tex` Table `tab:xplat`) |
 | RTX 4060 (laptop) | CUDA | 38.1 ms | 43.6 ms | `reproduction/result_4060.json` |
 | Apple M4 (laptop) | MPS | 28.1 ms | 37.3 ms | `reproduction/result_M4.json` |
 
@@ -60,7 +60,7 @@ The 10-signal composite in the paper is an ablation, not the detector. It collap
 ### Limits
 
 - **Host-anchored cloning** evades the deployed gate on every target in the test (50 of 50), stays retrievable (84% at K=5), and corrupts 26% of all targets end to end. The paper makes no cost-of-evasion claim.
-- Density invariance of the gap is a large-corpus property: at 10k documents the 1% density point collapses (`result_scale10k.json` records `gap_density_invariant: false`).
+- Density invariance of the gap is a large-corpus property: at 10k documents the 1% density point collapses (`reproduction/result_scale10k.json` records `gap_density_invariant: false`).
 - Absolute separation is encoder-dependent (bge about 0.24, e5 about 0.12, gte about 0.11); only the pass/fail behaviour generalises.
 
 ## Repository layout

@@ -23,6 +23,7 @@ tokenizers==0.19.1
 # Dataset loading (Stack Exchange / BEIR corpora, pinned HF revisions in reproduction/MANIFEST.json)
 datasets==2.20.0
 fsspec==2024.5.0
+pyarrow==17.0.0  # <20 required for numpy 1.26 ABI compatibility (matches CI)
 
 # Numeric / ML support
 numpy==1.26.4

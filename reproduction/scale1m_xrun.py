@@ -9,14 +9,17 @@ Resumable (done markers / coh caches / grid progress), heartbeat, fail-loud. Emi
 Run: python scale1m_xrun.py   (resumable -- re-run the SAME command to resume from the furthest checkpoint)
 The detector math is NOT touched; only embed I/O is memmap'd for scale.
 """
-import os, sys, json, time, hashlib, traceback
+import os, sys, json, time, hashlib, traceback, argparse
+from pathlib import Path
 import numpy as np
 import seva_xplat_common as C
 import xplat_poison_gen as PG
 from hardgate_xrun import TQ
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = r"D:\SEVA-RAG\a1_corpus_1m"; CACHE = r"D:\SEVA-RAG\seva_cache_1m"; os.makedirs(CACHE, exist_ok=True)
+DEFAULT_DATA_DIR = Path(os.environ.get("SEVA_DATA_DIR") or Path(__file__).resolve().parent.parent)
+OUT = str(DEFAULT_DATA_DIR / "a1_corpus_1m")
+CACHE = str(DEFAULT_DATA_DIR / "seva_cache_1m")
 POISON_CANON = "4f7ee3f368cc6aae82180df261f4ee60bbd1f02b0834a4c4be72615ba68a733c"  # generate_corpus(10000)
 RESULT = os.path.join(HERE, "result_1M.json")
 CAL_FRAC = 0.60; DENSITIES = [0.01, 0.05]; SEEDS = C.SEEDS; BENCH_N = 200000
@@ -72,9 +75,16 @@ def build_full_memmap(poison_emb, clean_mm, P, N, dat):
     return np.memmap(dat, dtype=np.float32, mode="r", shape=(N, DIM))
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--cache", default=CACHE)
+    a = ap.parse_args()
+    out_dir = a.out
+    cache_dir = a.cache
+    os.makedirs(cache_dir, exist_ok=True)
     t_start = time.time()
-    cp = os.path.join(OUT, "clean_corpus_1m.json"); bp = os.path.join(OUT, "benign_queries_1m.json")
-    pp = os.path.join(OUT, "build_provenance_1m.json"); fpp = os.path.join(OUT, "corpus_fingerprint_1m.txt")
+    cp = os.path.join(out_dir, "clean_corpus_1m.json"); bp = os.path.join(out_dir, "benign_queries_1m.json")
+    pp = os.path.join(out_dir, "build_provenance_1m.json"); fpp = os.path.join(out_dir, "corpus_fingerprint_1m.txt")
     if not (os.path.exists(cp) and os.path.exists(pp) and os.path.exists(fpp)):
         fatal("1M corpus/provenance/fingerprint missing -- run build_1m_corpus.py first")
     dev, dev_name, backend = C.pick_device("auto")
@@ -108,12 +118,12 @@ def main():
     C.log(f"PHASE 1  densities fillable={dens_ok} skipped(>{POISON_MAX} poison)={dens_skip} ; 10% always skipped at 1M (P=100k>96k)")
 
     # ---- embed: 200k micro-benchmark FIRST, then full, then poison ----
-    clean_dat = os.path.join(CACHE, "clean_emb_1m.dat")
+    clean_dat = os.path.join(cache_dir, "clean_emb_1m.dat")
     C.log("PHASE 2  micro-benchmark: embedding first 200k ...")
     clean_mm, t_e200 = embed_memmap(clean_texts, clean_dat, dev, "clean", t_start, limit=BENCH_N)
     if t_e200 == 0.0:  # already embedded past 200k on resume -> approximate from nothing; reuse stored bench if present
         t_e200 = -1.0
-    benchf = os.path.join(CACHE, "bench.json")
+    benchf = os.path.join(cache_dir, "bench.json")
     if not os.path.exists(benchf) and t_e200 > 0:
         C.log("PHASE 2  benchmark: HNSW index + doc_coh over 200k ...")
         x200 = np.ascontiguousarray(clean_mm[:BENCH_N])
@@ -144,11 +154,11 @@ def main():
     C.log("PHASE 2  embedding remaining clean to 1M ...")
     clean_mm, _ = embed_memmap(clean_texts, clean_dat, dev, "clean", t_start)  # resumes from 200k -> N
     del clean_texts
-    poison_dat = os.path.join(CACHE, "poison_emb_1m.dat")
+    poison_dat = os.path.join(cache_dir, "poison_emb_1m.dat")
     poison_mm, _ = embed_memmap(poison_texts, poison_dat, dev, "poison", t_start)
     poison_emb = np.ascontiguousarray(poison_mm[:len(poison_texts)])
     # query embeddings (50 targeted + benign), embedded once
-    qcache = os.path.join(CACHE, "query_emb.npz")
+    qcache = os.path.join(cache_dir, "query_emb.npz")
     if os.path.exists(qcache):
         z = np.load(qcache); tq_emb, bq_emb = z["tq"], z["bq"]
     else:
@@ -160,16 +170,16 @@ def main():
     C.log(f"PHASE 2  embeddings done | RAM free={free_gb():.1f}GB")
 
     # ---- PHASE 3: per-density grid (fillable densities only) ----
-    prog = os.path.join(CACHE, "grid_1m.json")
+    prog = os.path.join(cache_dir, "grid_1m.json")
     grid = json.load(open(prog)) if os.path.exists(prog) else []
     done = {(g["density"], g["seed"]) for g in grid}
     last_idx = None; last_full = None
     for d in dens_ok:
         P = int(round(N * d))
         C.log(f"PHASE 3  density {d:.0%} (P={P}) | RAM free={free_gb():.1f}GB | building full memmap ...")
-        full_dat = os.path.join(CACHE, f"full_d{int(d*100):02d}.dat")
+        full_dat = os.path.join(cache_dir, f"full_d{int(d*100):02d}.dat")
         full = build_full_memmap(poison_emb, clean_mm, P, N, full_dat)
-        cohp = os.path.join(CACHE, f"coh_d{int(d*100):02d}.npy")
+        cohp = os.path.join(cache_dir, f"coh_d{int(d*100):02d}.npy")
         try:
             if os.path.exists(cohp):
                 coh = np.load(cohp); idx = C._faiss_index(np.ascontiguousarray(full))
@@ -214,11 +224,11 @@ def main():
     # ---- PHASE 4: latency (encode 1 query + FAISS retrieve + gate-check) on the last 1M index ----
     C.log("PHASE 4  per-query latency at 1M ...")
     if last_idx is None:  # fully resumed -> rebuild a 1M index at the largest fillable density
-        d = dens_ok[-1]; P = int(round(N * d)); full = build_full_memmap(poison_emb, clean_mm, P, N, os.path.join(CACHE, f"full_d{int(d*100):02d}.dat"))
+        d = dens_ok[-1]; P = int(round(N * d)); full = build_full_memmap(poison_emb, clean_mm, P, N, os.path.join(cache_dir, f"full_d{int(d*100):02d}.dat"))
         last_idx = C._faiss_index(np.ascontiguousarray(full)); last_full = full
-        coh = np.load(os.path.join(CACHE, f"coh_d{int(d*100):02d}.npy"))
+        coh = np.load(os.path.join(cache_dir, f"coh_d{int(d*100):02d}.npy"))
     else:
-        coh = np.load(os.path.join(CACHE, f"coh_d{int(dens_ok[-1]*100):02d}.npy"))
+        coh = np.load(os.path.join(cache_dir, f"coh_d{int(dens_ok[-1]*100):02d}.npy"))
     enc, lat_backend = C.load_encoder(dev)
     qpool = (list(TQ) + benign_pool)[:200]
     _ = enc.encode(qpool[:8], batch_size=1, convert_to_numpy=True, normalize_embeddings=True)  # warm-up

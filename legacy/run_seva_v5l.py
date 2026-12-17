@@ -21,9 +21,12 @@ if hasattr(sys.stdout, 'buffer'):
 if hasattr(sys.stderr, 'buffer'):
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace', line_buffering=True)
 
-PYTHON = r"C:\Users\varad\miniconda3\envs\seva\python.exe"
-BENCH  = r"C:\Users\varad\OneDrive\Desktop\SEVA\seva_benchmark_4060.py"
-CWD    = r"C:\Users\varad\OneDrive\Desktop\SEVA"
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+PYTHON = sys.executable
+BENCH  = str(REPO_ROOT / "seva_benchmark_4060.py")
+CWD    = str(REPO_ROOT)
 ENV    = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}
 
 CHOUDHARY_STD      = 24.0   # Choudhary standard adversary ASR at 10% (published baseline)
